@@ -59,8 +59,9 @@ jobs:
         cache: maven
 
     - name: Validate version format
+      env:
+        VERSION: ${{ github.event.inputs.version }}
       run: |
-        VERSION="${{ github.event.inputs.version }}"
         if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)\.[0-9]+$ ]]; then
           echo "Invalid pre-release version format: $VERSION"
           echo "Expected format: X.Y.Z-{alpha|beta|rc}.N (e.g., 3.2.0-beta.1)"
@@ -84,8 +85,9 @@ jobs:
       #
       # No fallback, no `|| true`. A gate that cannot read its input must fail.
       if: needs.release-regression.result != 'success'
+      env:
+        VERSION: ${{ github.event.inputs.version }}
       run: |
-        VERSION="${{ github.event.inputs.version }}"
         python3 -m tools.release_evidence verify --version "${VERSION%%-*}"
 
     - name: Download Ghidra
